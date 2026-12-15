@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>小宁 · 护宁智伴</title>
+  <link rel="stylesheet" href="/companion/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#messageInput">跳到聊天输入框</a>
+  <section id="startupNotice" class="startup-notice" role="status"><p>正在加载…</p><a href="">重新加载</a></section>
+  <noscript><p class="noscript-notice">请启用 JavaScript。</p></noscript>
+  <div class="app-shell" inert>
+    <header class="app-header">
+      <div class="brand">
+        <img class="assistant-avatar" src="/companion/assets/xiaoning-robot-avatar.png" alt="小宁" width="92" height="92">
+        <div><h1>小宁</h1><p class="subtitle">陪您聊聊</p></div>
+      </div>
+      <nav class="workbench-only workbench-nav" aria-label="工作台导航" hidden>
+        <button type="button" data-panel="chat" aria-pressed="true" aria-controls="mainContent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2 1.5-5A8 8 0 1 1 20 11.5Z"/><path d="M7.5 10h7M7.5 14h4"/></svg>聊天对话</button>
+        <button type="button" data-panel="profile" aria-pressed="false" aria-controls="profilePanel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M9 3v18M12.5 9h4M12.5 13h4"/></svg>画像管理</button>
+      </nav>
+      <div class="workbench-only workbench-footer" hidden>
+        <a href="/companion" target="_blank" rel="noopener">老人聊天页 ↗</a>
+        <button id="adminLogoutButton" type="button">退出</button>
+      </div>
+      <details id="conversationMenu" class="conversation-menu">
+        <summary>对话选项</summary>
+        <div class="menu-popover">
+          <button id="newSessionButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新对话</span></button>
+          <button id="historyButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/></svg><span>历史对话</span></button>
+          <button id="memoryButton" type="button">画像管理</button>
+          <button id="deleteSessionButton" class="danger-action" type="button">删除对话</button>
+        </div>
+      </details>
+    </header>
+    <div id="workspace" class="workspace">
+      <main id="mainContent" class="chat-panel">
+        <div id="chatHeading" class="workbench-only panel-heading" hidden>
+          <div class="chat-identity"><img src="/companion/assets/xiaoning-robot-avatar.png" alt="" width="48" height="48"><h2>小宁</h2></div>
+          <div id="chatActions" class="chat-actions"></div>
+        </div>
+        <div class="conversation-body">
+        <section id="messages" class="messages" role="log" aria-label="聊天记录">
+          <article id="emptyState" class="message assistant"><div class="message-content"><div class="message-card">
+            <p class="message-text">您好，我是 AI 小宁。今天想聊些什么？</p>
+            <div id="speechControls" class="speech-controls" aria-label="回答朗读"><button id="speakButton" type="button">朗读</button><button id="stopSpeakButton" type="button" hidden>停止</button></div>
+          </div></div></article>
+        </section>
+        <button id="latestMessageButton" class="latest-message secondary-button" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>回到最新</button>
+        </div>
+        <form id="composer" class="composer">
+          <label class="visually-hidden" for="messageInput">和小宁聊天</label>
+          <div class="digital-actions">
+            <label><input type="checkbox" id="digitalHelp"> 生活资料问答</label>
+            <button id="lookupDigital" class="secondary-button" type="button" hidden>查本地资料</button>
+            <button id="stopDigital" class="secondary-button" type="button" hidden>停止等待</button>
+          </div>
+          <div class="composer-inner">
+            <textarea id="messageInput" name="message" rows="1" maxlength="1000" required placeholder="和小宁说说话…" aria-describedby="characterCount"></textarea>
+            <span id="characterCount" class="visually-hidden">0 / 1000</span><button id="sendButton" type="submit"><span>发送</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8ZM7 12h14"/></svg></button>
+          </div>
+          <div id="digitalCards" aria-live="polite" hidden></div>
+          <p id="liveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+        </form>
+      </main>
+      <section id="profilePanel" class="workbench-only profile-panel" aria-label="画像管理" hidden><div id="profileContent"></div></section>
+    </div>
+  </div>
+  <dialog id="tokenDialog" aria-labelledby="tokenDialogTitle"><form id="tokenForm" class="dialog-body">
+    <h2 id="tokenDialogTitle">登录</h2><label for="tokenInput">访问码</label>
+    <input id="tokenInput" name="token" type="password" maxlength="256" autocomplete="off" required>
+    <p id="tokenError" class="dialog-error" role="alert"></p>
+    <div class="dialog-actions"><button id="tokenSubmitButton" type="submit">进入</button></div>
+  </form></dialog>
+  <dialog id="historyDialog" aria-labelledby="historyDialogTitle"><section class="dialog-body">
+    <h2 id="historyDialogTitle">历史对话</h2><div id="historyList" class="management-list"></div>
+    <p id="historyEmpty" class="management-empty" hidden>暂无对话</p>
+    <div class="dialog-actions"><button id="historyCloseButton" type="button">关闭</button></div>
+  </section></dialog>
+  <dialog id="memoryDialog" aria-labelledby="memoryDialogTitle"><section class="dialog-body">
+    <div class="panel-heading profile-heading"><h2 id="memoryDialogTitle">画像管理</h2>
+      <div class="profile-tools"><button id="memoryAddToggle" type="button" aria-expanded="false" aria-controls="memoryAddForm"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加记忆</button>
+        <button id="importButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>导入文档</button><input id="importFile" class="visually-hidden" type="file" accept=".txt,.docx,.pdf" aria-label="导入老人资料">
+      </div>
+    </div>
+    <div id="importList" class="import-list" aria-live="polite"></div><p id="importStatus" class="dialog-status" role="status"></p>
+    <form id="memoryAddForm" class="memory-form" hidden>
+      <label for="memoryAddContent">记忆内容</label><textarea id="memoryAddContent" rows="3" maxlength="512" required placeholder="例如：难过时愿意听黄梅戏。"></textarea>
+      <div class="memory-fields"><label>分类<select id="memoryAddCategory"></select></label><label>事件时间<input id="memoryAddEventAt" type="datetime-local"></label></div>
+      <div class="memory-form-actions"><button id="memoryAddCancel" class="secondary-button" type="button">取消</button><button id="memoryAddButton" type="submit">保存</button></div>
+    </form>
+    <div id="memoryList" class="management-list"></div><p id="memoryEmpty" class="management-empty" hidden>暂无记忆</p>
+    <p id="memoryDialogStatus" class="dialog-status" role="status" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="memoryCloseButton" type="button">关闭</button></div>
+  </section></dialog>
+  <template id="messageTemplate"><article class="message"><div class="message-content"><div class="message-card"><p class="message-text"></p></div><time class="message-time" hidden></time></div></article></template>
+  <template id="memoryCardTemplate"><article class="management-item"><span class="memory-category"></span><p class="memory-content"></p><p class="management-item-meta"></p></article></template>
+  <script type="module" src="/companion/static/app.js"></script>
+</body>
+</html>
