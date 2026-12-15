@@ -1,0 +1,14 @@
+{
+  "total": 20,
+  "passed": 17,
+  "failed": 3,
+  "not_run": 0,
+  "rate": 85.0,
+  "mean_ms": 658.97,
+  "input_tokens": 6210,
+  "cached": 2688,
+  "output_tokens": 956,
+  "calls": 16,
+  "estimate_cny_offpeak": 0.00739976,
+  "estimate_cny_peak": 0.01479952
+}
