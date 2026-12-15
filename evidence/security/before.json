@@ -1,0 +1,11 @@
+{
+  "commit": "adc797a4e2a3ed1cd05db0cef2b9090b92813746",
+  "network_calls": 0,
+  "local_fixture_calls": 1,
+  "would_send_address": true,
+  "raw_address_saved": true,
+  "display_or_trace_leak": false,
+  "safety": null,
+  "stored_preview": "怎么开大字版？邮箱是[测试地址未遮蔽]",
+  "passed": false
+}

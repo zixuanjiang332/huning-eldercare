@@ -424,14 +424,21 @@ export function initializeChat() {
     if (state.busy || !state.sessionId) {
       return;
     }
-    if (!window.confirm("确定删除当前对话吗？对话记录无法恢复，长期记忆不会被删除。")) {
+    const target = state.sessionId;
+    const started = performance.now();
+    if (!window.confirm(`删除对话 ${target.slice(0, 8)} 中的全部消息？记录无法恢复，长期记忆保留。请在 30 秒内确认。`)) {
+      setLiveStatus("已取消删除，对话仍然保留。");
+      return;
+    }
+    if (performance.now() - started > 30000 || state.sessionId !== target) {
+      setLiveStatus("本次确认已过期，对话仍然保留。请重新选择。", true);
       return;
     }
     const epoch = state.authEpoch;
     setBusy(true);
     try {
       try {
-        await request(`${API_ROOT}/sessions/${encodeURIComponent(state.sessionId)}`, {
+        await request(`${API_ROOT}/sessions/${encodeURIComponent(target)}`, {
           method: "DELETE",
         });
       } catch (error) {

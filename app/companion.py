@@ -1298,6 +1298,10 @@ def delete_all_companion_memories(
 
 SENSITIVE_PATTERNS = (
     (
+        re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
+        "[已隐藏邮箱]",
+    ),
+    (
         re.compile(r"(?<!\d)(?:\d[ \t.．·-]?){17}[\dXx](?![\dXx])"),
         "[已隐藏身份证号]",
     ),
@@ -2185,7 +2189,8 @@ def finish_digital_turn(db_path, started, client) -> CompanionTurnResponse:
     result = digital_help.generate(client, digital_help.MODEL, started.message, started.cards)
     answer = result["answer"]
     usage = CompanionUsage.model_validate(result["usage"]) if result["usage"] else None
-    if result["error"] or validate_model_reply(answer["answer"]) is None:
+    if (result["error"] or validate_model_reply(answer["answer"]) is None
+            or redact_sensitive_text(answer["answer"])[1]):
         reason = result["error"] or "invalid_output"
         return fail_companion_turn(db_path, replace(started, trace=[*started.trace, reason]),
                                    reply=digital_help.ERROR_TEXT[reason], usage=usage)

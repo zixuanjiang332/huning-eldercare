@@ -901,17 +901,17 @@ def create_app(
 ) -> FastAPI:
     resolved_db_path = storage.resolve_database_path(db_path)
     resolved_sensor_token = (
-        sensor_token if sensor_token is not None else os.getenv("HUNING_SENSOR_TOKEN", "dev-sensor-token")
+        sensor_token if sensor_token is not None else os.getenv("HUNING_SENSOR_TOKEN", secrets.token_urlsafe(32))
     )
     resolved_operator_token = (
         operator_token
         if operator_token is not None
-        else os.getenv("HUNING_OPERATOR_TOKEN", "dev-operator-token")
+        else os.getenv("HUNING_OPERATOR_TOKEN", secrets.token_urlsafe(32))
     )
     resolved_companion_token = (
         companion_token
         if companion_token is not None
-        else os.getenv("HUNING_COMPANION_TOKEN", "dev-companion-token")
+        else os.getenv("HUNING_COMPANION_TOKEN", secrets.token_urlsafe(32))
     )
     if not resolved_sensor_token:
         raise ValueError("HUNING_SENSOR_TOKEN 不能为空")
